@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<!-- 
+  机器人模型Xacro文件，定义了Gazebo仿真环境中的差速驱动控制插件
+  xacro是ROS中用于简化URDF文件编写的XML宏语言，支持宏定义和参数化
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <!-- 
+      定义一个名为"gazebo_control_plugin"的Xacro宏
+      宏的作用是封装Gazebo差速驱动插件配置，便于在其他文件中复用
+    -->
+    <xacro:macro name="gazebo_control_plugin">
+        <!-- 
+          Gazebo标签：用于配置Gazebo仿真相关的属性和插件
+          所有Gazebo特定的配置都需要放在<gazebo>标签内
+        -->
+        <gazebo>
+            <!-- 
+              加载差速驱动插件：libgazebo_ros_diff_drive.so是ROS与Gazebo集成的差速驱动插件库
+              name属性为插件实例命名，便于识别和管理
+            -->
+            <plugin name='diff_drive' filename='libgazebo_ros_diff_drive.so'>
+                <!-- ROS相关配置 -->
+                <ros>
+                    <!-- 命名空间：设置插件发布和订阅话题的命名空间，这里使用根命名空间/ -->
+                    <namespace>/</namespace>
+                    <!-- 话题重映射：将插件默认的cmd_vel话题映射到自定义的cmd_vel话题（此处保持一致） -->
+                    <remapping>cmd_vel:=cmd_vel</remapping>
+                    <!-- 话题重映射：将插件默认的odom话题映射到自定义的odom话题（此处保持一致） -->
+                    <remapping>odom:=odom</remapping>
+                </ros>
+
+                <!-- 插件更新频率：设置为30Hz，即每秒更新30次控制命令和里程计算 -->
+                <update_rate>30</update_rate>
+
+                <!-- 车轮关节配置 -->
+                <left_joint>left_wheel_joint</left_joint>  <!-- 左轮关节名称，需与URDF中的关节名称一致 -->
+                <right_joint>right_wheel_joint</right_joint>  <!-- 右轮关节名称，需与URDF中的关节名称一致 -->
+
+                <!-- 运动学参数 -->
+                <wheel_separation>0.2</wheel_separation>  <!-- 左右轮之间的距离（单位：米） -->
+                <wheel_diameter>0.064</wheel_diameter>    <!-- 车轮直径（单位：米），用于计算线速度 -->
+
+                <!-- 物理限制参数 -->
+                <max_wheel_torque>20</max_wheel_torque>        <!-- 车轮最大扭矩（单位：牛·米），限制驱动力 -->
+                <max_wheel_acceleration>1.0</max_wheel_acceleration>  <!-- 车轮最大加速度（单位：弧度/秒²） -->
+
+                <!-- 输出配置 -->
+                <publish_odom>true</publish_odom>          <!-- 是否发布里程计信息到/odom话题 -->
+                <publish_odom_tf>true</publish_odom_tf>    <!-- 是否发布odom到base_footprint的坐标变换 -->
+                <publish_wheel_tf>true</publish_wheel_tf>  <!-- 是否发布车轮关节的坐标变换 -->
+
+                <!-- 坐标系配置 -->
+                <odometry_frame>odom</odometry_frame>      <!-- 里程计参考坐标系名称 -->
+                <robot_base_frame>base_footprint</robot_base_frame>  <!-- 机器人基座坐标系名称，需与URDF中的对应坐标系一致 -->
+            </plugin>
+        </gazebo>
+   </xacro:macro>
+</robot>
